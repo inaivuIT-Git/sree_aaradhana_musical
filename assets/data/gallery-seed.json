@@ -1,0 +1,165 @@
+{
+  "note": "Photos and videos that were on gallery.html before the admin panel. The admin panel imports each one once; deleting it there hides it from the gallery without touching the file.",
+  "items": [
+    {
+      "id": "site-video-featured",
+      "type": "youtube",
+      "youtube": "kQQ5izL5ItQ",
+      "caption": "Featured video",
+      "event": "From our musical world",
+      "created": "2026-01-01T00:01:40+00:00"
+    },
+    {
+      "id": "site-video-drums",
+      "type": "videofile",
+      "video": "assets/images/Drums.mp4",
+      "caption": "Drums in practice",
+      "event": "From our musical world",
+      "created": "2026-01-01T00:01:39+00:00"
+    },
+    {
+      "id": "site-exam-01",
+      "type": "photo",
+      "full": "assets/images/gallery/exam-visit-01.jpg",
+      "caption": "Welcoming our visiting examiner with a traditional shawl",
+      "event": "Exam Day · November 2026",
+      "created": "2026-01-01T00:01:38+00:00",
+      "thumb": "assets/images/gallery/exam-visit-01.jpg"
+    },
+    {
+      "id": "site-exam-02",
+      "type": "photo",
+      "full": "assets/images/gallery/exam-visit-02.jpg",
+      "caption": "Our students gathered on exam day",
+      "event": "Exam Day · November 2026",
+      "created": "2026-01-01T00:01:37+00:00",
+      "thumb": "assets/images/gallery/exam-visit-02.jpg"
+    },
+    {
+      "id": "site-exam-03",
+      "type": "photo",
+      "full": "assets/images/gallery/exam-visit-03.jpg",
+      "caption": "Students with the examiner at Sree Aaradhana",
+      "event": "Exam Day · November 2026",
+      "created": "2026-01-01T00:01:36+00:00",
+      "thumb": "assets/images/gallery/exam-visit-03.jpg"
+    },
+    {
+      "id": "site-exam-04",
+      "type": "photo",
+      "full": "assets/images/gallery/exam-visit-04.jpg",
+      "caption": "Another group of candidates with the examiner",
+      "event": "Exam Day · November 2026",
+      "created": "2026-01-01T00:01:35+00:00",
+      "thumb": "assets/images/gallery/exam-visit-04.jpg"
+    },
+    {
+      "id": "site-attur-01",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-01.jpeg",
+      "caption": "Guests at the Attur branch opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:34+00:00",
+      "thumb": "assets/images/gallery/celebration-01.jpeg"
+    },
+    {
+      "id": "site-attur-02",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-02.jpeg",
+      "caption": "Ribbon-cutting at the Attur branch opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:33+00:00",
+      "thumb": "assets/images/gallery/celebration-02.jpeg"
+    },
+    {
+      "id": "site-attur-03",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-03.jpeg",
+      "caption": "Honouring a guest at the Attur opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:32+00:00",
+      "thumb": "assets/images/gallery/celebration-03.jpeg"
+    },
+    {
+      "id": "site-attur-04",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-04.jpeg",
+      "caption": "Students and families at the Attur opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:31+00:00",
+      "thumb": "assets/images/gallery/celebration-04.jpeg"
+    },
+    {
+      "id": "site-attur-05",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-05.jpeg",
+      "caption": "A group photograph at the Attur opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:30+00:00",
+      "thumb": "assets/images/gallery/celebration-05.jpeg"
+    },
+    {
+      "id": "site-attur-06",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-06.jpeg",
+      "caption": "Guests gathered for the Attur opening ceremony",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:29+00:00",
+      "thumb": "assets/images/gallery/celebration-06.jpeg"
+    },
+    {
+      "id": "site-attur-07",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-07.jpeg",
+      "caption": "The school community at the Attur opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:28+00:00",
+      "thumb": "assets/images/gallery/celebration-07.jpeg"
+    },
+    {
+      "id": "site-attur-08",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-08.jpeg",
+      "caption": "A conversation at the Attur opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:27+00:00",
+      "thumb": "assets/images/gallery/celebration-08.jpeg"
+    },
+    {
+      "id": "site-attur-09",
+      "type": "photo",
+      "full": "assets/images/gallery/celebration-09.jpeg",
+      "caption": "Young performers at the Attur opening",
+      "event": "Attur branch opening",
+      "created": "2026-01-01T00:01:26+00:00",
+      "thumb": "assets/images/gallery/celebration-09.jpeg"
+    },
+    {
+      "id": "site-glimpse-music",
+      "type": "photo",
+      "full": "assets/images/MusicGallery.jpg",
+      "caption": "Sree Aaradhana music gallery",
+      "event": "A glimpse of Sree Aaradhana",
+      "created": "2026-01-01T00:01:25+00:00",
+      "thumb": "assets/images/MusicGallery.jpg"
+    },
+    {
+      "id": "site-glimpse-school",
+      "type": "photo",
+      "full": "assets/images/about1.jpg",
+      "caption": "Sree Aaradhana School of Music",
+      "event": "A glimpse of Sree Aaradhana",
+      "created": "2026-01-01T00:01:24+00:00",
+      "thumb": "assets/images/about1.jpg"
+    },
+    {
+      "id": "site-glimpse-ceo",
+      "type": "photo",
+      "full": "assets/images/ceo1.jpg",
+      "caption": "Our correspondent, SreeKrishnan",
+      "event": "A glimpse of Sree Aaradhana",
+      "created": "2026-01-01T00:01:23+00:00",
+      "thumb": "assets/images/ceo1.jpg"
+    }
+  ]
+}

@@ -265,9 +265,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             sa_redirect($id);
 
         case 'delete':
-            $deleted = sa_delete_item((string) ($_POST['id'] ?? ''));
-            sa_flash($deleted ? 'ok' : 'error', $deleted ? 'Deleted.' : 'That item no longer exists.');
-            sa_redirect();
+            $result = sa_delete_item((string) ($_POST['id'] ?? ''));
+            if ($result === 'hidden') {
+                sa_flash('ok', 'Removed from the gallery. You can show it again from "Removed from the gallery" below.');
+            } elseif ($result === 'deleted') {
+                sa_flash('ok', 'Deleted.');
+            } else {
+                sa_flash('error', 'That item no longer exists.');
+            }
+            sa_redirect($result === 'hidden' ? 'hidden' : '');
+
+        case 'restore':
+            $id = (string) ($_POST['id'] ?? '');
+            $restored = sa_restore_item($id);
+            sa_flash($restored ? 'ok' : 'error', $restored ? 'It is back on the gallery page.' : 'That item could not be found.');
+            sa_redirect($id);
 
         case 'publish_now':
             $result = sa_publish(true);
@@ -305,9 +317,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $flash = $_SESSION['flash'] ?? [];
 unset($_SESSION['flash']);
+if (sa_signed_in()) {
+    try {
+        sa_sync_seed();
+    } catch (Throwable $e) {
+        $flash[] = ['error', 'The existing gallery items could not be loaded: ' . $e->getMessage()];
+    }
+}
 $items = sa_signed_in() ? sa_load_items() : [];
 $pending = array_values(array_filter($items, fn($i) => $i['status'] === 'pending'));
 $published = array_values(array_filter($items, fn($i) => $i['status'] === 'published'));
+$hidden = array_values(array_filter($items, fn($i) => $i['status'] === 'hidden'));
 $events = array_values(array_unique(array_filter(array_map(fn($i) => $i['event'] ?? '', $items))));
 if (!sa_admin_exists()) {
     sa_ensure_setup_code();
@@ -318,23 +338,48 @@ $maxFiles = ini_get('max_file_uploads');
 function sa_item_card(array $item, bool $isPending): void
 {
     $id = h($item['id']);
+    $isSite = sa_is_site_item($item);
+    $isHidden = ($item['status'] ?? '') === 'hidden';
+    $noun = $item['type'] === 'photo' ? 'photo' : 'video';
     if ($item['type'] === 'photo') {
-        $src = $isPending ? './?preview=' . rawurlencode($item['id']) : '../media/' . sa_media_names($item)['thumb'];
+        if ($isSite) {
+            $src = '../' . $item['src'];
+        } elseif ($isPending) {
+            $src = './?preview=' . rawurlencode($item['id']);
+        } else {
+            $src = '../media/' . sa_media_names($item)['thumb'];
+        }
         $media = '<img src="' . h($src) . '" alt="" loading="lazy">';
         $kind = 'Photo';
+    } elseif ($item['type'] === 'videofile') {
+        $media = '<video src="../' . h($item['src']) . '" preload="metadata" controls muted playsinline></video>';
+        $kind = 'Video file';
     } else {
         $media = '<img src="https://i.ytimg.com/vi/' . h($item['youtube']) . '/mqdefault.jpg" alt="" loading="lazy">';
         $kind = '<a href="https://www.youtube.com/watch?v=' . h($item['youtube']) . '" target="_blank" rel="noopener noreferrer">YouTube video ↗</a>';
     }
-    echo '<article class="item" id="' . $id . '">', $media, '<div class="item-body"><p class="item-kind">', $kind, '</p>';
+    if ($isSite) {
+        $kind .= ' · <span class="tag">Original gallery</span>';
+    }
+    echo '<article class="item', $isHidden ? ' is-hidden' : '', '" id="', $id, '">', $media, '<div class="item-body"><p class="item-kind">', $kind, '</p>';
     echo '<form method="post" class="item-form">', sa_csrf_field(),
         '<input type="hidden" name="action" value="update"><input type="hidden" name="id" value="', $id, '">',
         '<label>Event<input name="event" list="event-names" maxlength="', SA_MAX_EVENT, '" value="', h($item['event'] ?? ''), '"></label>',
         '<label>Caption<input name="caption" maxlength="', SA_MAX_CAPTION, '" value="', h($item['caption'] ?? ''), '"></label>',
         '<button class="secondary">Save</button></form>';
-    echo '<form method="post" class="delete-form" data-confirm="Delete this ', $item['type'] === 'photo' ? 'photo' : 'video', '? This cannot be undone.">', sa_csrf_field(),
-        '<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="', $id, '">',
-        '<button class="danger">Delete</button></form>';
+    if ($isHidden) {
+        echo '<form method="post" class="delete-form">', sa_csrf_field(),
+            '<input type="hidden" name="action" value="restore"><input type="hidden" name="id" value="', $id, '">',
+            '<button class="secondary">Show on the gallery again</button></form>';
+    } elseif ($isSite) {
+        echo '<form method="post" class="delete-form" data-confirm="Remove this ', $noun, ' from the gallery? You can show it again later.">', sa_csrf_field(),
+            '<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="', $id, '">',
+            '<button class="danger">Remove from gallery</button></form>';
+    } else {
+        echo '<form method="post" class="delete-form" data-confirm="Delete this ', $noun, '? This cannot be undone.">', sa_csrf_field(),
+            '<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="', $id, '">',
+            '<button class="danger">Delete</button></form>';
+    }
     echo '</div></article>';
 }
 ?><!doctype html>
@@ -424,10 +469,18 @@ function sa_item_card(array $item, bool $isPending): void
 
   <section class="card" id="published">
     <h2>On the gallery page (<?= count($published) ?>)</h2>
-    <p class="hint">Newest first. Changes to captions show on the website straight away. <a href="../gallery.html#latest-uploads" target="_blank" rel="noopener">View the gallery ↗</a></p>
+    <p class="hint">Newest first, grouped on the website by event. Changes show on the website straight away. <a href="../gallery.html" target="_blank" rel="noopener">View the gallery ↗</a></p>
     <?php if (!$published): ?><p class="hint">Nothing published yet.</p><?php endif; ?>
     <div class="items"><?php foreach ($published as $item) { sa_item_card($item, false); } ?></div>
   </section>
+
+  <?php if ($hidden): ?>
+  <section class="card" id="hidden">
+    <h2>Removed from the gallery (<?= count($hidden) ?>)</h2>
+    <p class="hint">These photos and videos were on the gallery before the admin panel. They are hidden, not deleted. Press <strong>Show on the gallery again</strong> to bring one back.</p>
+    <div class="items"><?php foreach ($hidden as $item) { sa_item_card($item, false); } ?></div>
+  </section>
+  <?php endif; ?>
 
   <section class="card narrow" id="account">
     <h2>Change password</h2>
