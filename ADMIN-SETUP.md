@@ -1,6 +1,8 @@
 # Gallery admin panel: setup and use
 
-The admin panel lets one admin add photos and YouTube videos to the website's gallery. New items wait as **pending**. Every night a Hostinger cron job publishes them to the **Latest from Sree Aaradhana** section of `gallery.html`. The admin can also press **Publish now**.
+The admin panel lets one admin add photos and YouTube videos to the website's gallery. New items wait as **pending**. Every night a Hostinger cron job publishes them to `gallery.html`. The admin can also press **Publish now**.
+
+The whole gallery page is built from the published list (`media/gallery.json`) and grouped by event, newest first. The photos and videos that were on the gallery before the admin panel are listed in `assets/data/gallery-seed.json`. They are imported automatically, marked **Original gallery** in the admin panel, and can be edited like any other item. Until the first publish on a server, the gallery page shows the seed list directly.
 
 It runs on the existing Hostinger plan with PHP. No database and no extra services are needed.
 
@@ -11,6 +13,7 @@ It runs on the existing Hostinger plan with PHP. No database and no extra servic
 | `public_html/admin/` | The admin page (`index.php`), the nightly job (`cron-publish.php`) and shared code (`lib/`) | Yes |
 | `gallery_data/` (next to `public_html`, **outside** the website) | Original uploads, pending previews, `items.json` (the list of every item), the admin password hash, sign-in attempts | No, and not reachable from the web |
 | `public_html/media/` | Resized WebP photos, thumbnails and `gallery.json`, which the gallery page reads | No (ignored by git; only its `.htaccess` is tracked) |
+| `public_html/assets/data/gallery-seed.json` | The original gallery's photos and videos, imported once | Yes |
 
 Because the originals live outside `public_html`, a Git deploy can never delete them. If `media/` is ever emptied, the next publish (nightly or **Publish now**) rebuilds every photo from the originals.
 
@@ -37,6 +40,7 @@ Because the originals live outside `public_html`, a Git deploy can never delete 
 - **Videos:** paste a YouTube link from YouTube's **Share** button. Videos are not uploaded to the server.
 - **Pending items** can be edited or deleted before publishing. **Publish now** publishes them straight away.
 - **Published items** can have their event or caption changed, which shows on the website immediately, or be deleted.
+- **Original gallery items** have **Remove from gallery** instead of Delete. Their files belong to the git repository, so they are only hidden. They appear under **Removed from the gallery**, with **Show on the gallery again** to bring them back. A removed item is not re-imported later.
 - **Forgotten password:** delete `gallery_data/admin.json` in File Manager, then open `/admin/` again to set a new password with a fresh setup code.
 
 ## Security

@@ -37,34 +37,49 @@ if(examCarousel&&window.bootstrap&&matchMedia('(prefers-reduced-motion: reduce)'
   setTimeout(()=>{if(document.querySelector('dialog[open]'))return;try{sessionStorage.setItem('adSeen','1');}catch(e){}document.body.style.overflow='hidden';ad.showModal();},600);
 })();
 
-// Gallery: items published from the admin panel, read from media/gallery.json and grouped by event.
+// Gallery: every photo and video comes from media/gallery.json, which the admin panel publishes.
+// Until the first publish on a server, it falls back to assets/data/gallery-seed.json (the original gallery).
 (function(){
-  const section=document.querySelector('#latest-uploads');
-  const groups=document.querySelector('#latest-groups');
-  if(!section||!groups)return;
+  const root=document.querySelector('#gallery-groups');
+  if(!root)return;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
-  fetch('media/gallery.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+  const safePath=p=>typeof p==='string'&&/^(media|assets)\/[A-Za-z0-9_.\/-]+$/.test(p)&&!p.includes('..');
+  const load=url=>fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status));
+  load('media/gallery.json').catch(()=>load('assets/data/gallery-seed.json')).then(data=>{
     const items=Array.isArray(data?.items)?data.items:[];
-    if(!items.length)return;
     const byEvent=new Map();
     for(const item of items){const key=(item.event||'').trim();if(!byEvent.has(key))byEvent.set(key,[]);byEvent.get(key).push(item);}
+    let n=0;
     for(const [event,list] of byEvent){
-      const group=el('div','latest-group');
-      group.append(el('h3','latest-event',event||'Recent moments'));
-      const photos=list.filter(i=>i.type==='photo'&&typeof i.full==='string'&&i.full.startsWith('media/'));
-      const videos=list.filter(i=>i.type==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(i.youtube||''));
+      const videos=list.filter(i=>(i.type==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(i.youtube||''))||(i.type==='videofile'&&safePath(i.video)));
+      const photos=list.filter(i=>i.type==='photo'&&safePath(i.full));
+      if(!videos.length&&!photos.length)continue;
+      n++;
+      const section=el('section','section shell gallery-group');
+      const headingId='gallery-group-'+n;section.setAttribute('aria-labelledby',headingId);
+      const head=el('div','section-heading');const inner=el('div');
+      inner.append(el('p','eyebrow',videos.length&&!photos.length?'Watch & listen':'In pictures'));
+      const h2=el('h2',null,event||'Recent moments');h2.id=headingId;inner.append(h2);head.append(inner);section.append(head);
       if(videos.length){
         const grid=el('div','video-grid');
         for(const v of videos){
           const card=el('article','media-card');const frame=el('div','video-frame');
-          const iframe=document.createElement('iframe');
-          iframe.src='https://www.youtube-nocookie.com/embed/'+v.youtube;iframe.title=v.caption||event||'Sree Aaradhana video';
-          iframe.loading='lazy';iframe.allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;
-          frame.append(iframe);card.append(frame);
+          if(v.type==='youtube'){
+            const iframe=document.createElement('iframe');
+            iframe.src='https://www.youtube-nocookie.com/embed/'+v.youtube;iframe.title=v.caption||event||'Sree Aaradhana video';
+            iframe.loading='lazy';iframe.allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;
+            frame.append(iframe);
+          }else{
+            const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='none';
+            video.setAttribute('aria-label',v.caption||event||'Sree Aaradhana video');
+            const source=document.createElement('source');source.src=v.video;source.type='video/mp4';video.append(source);
+            frame.append(video);
+          }
+          card.append(frame);
           if(v.caption){const cap=el('div','media-caption');cap.append(el('h3',null,v.caption));card.append(cap);}
           grid.append(card);
         }
-        group.append(grid);
+        section.append(grid);
       }
       if(photos.length){
         const grid=el('div','photo-grid');
@@ -72,16 +87,15 @@ if(examCarousel&&window.bootstrap&&matchMedia('(prefers-reduced-motion: reduce)'
           const label=p.caption||event||'Sree Aaradhana photograph';
           const button=el('button','photo-card');
           button.type='button';button.dataset.fullImage=p.full;button.dataset.caption=label;button.setAttribute('aria-label','View '+label);
-          const img=document.createElement('img');img.src=p.thumb||p.full;img.alt=label;img.loading='lazy';
+          const img=document.createElement('img');img.src=safePath(p.thumb)?p.thumb:p.full;img.alt=label;img.loading='lazy';
           if(p.width&&p.height){img.width=600;img.height=Math.round(600*p.height/p.width);}
           button.append(img);
           if(p.caption)button.append(el('span',null,p.caption+' ↗'));
           grid.append(button);
         }
-        group.append(grid);
+        section.append(grid);
       }
-      groups.append(group);
+      root.append(section);
     }
-    section.hidden=false;
-  }).catch(()=>{});
+  }).catch(()=>{root.append(el('p','shell','Our gallery could not be loaded. Please try again later.'));});
 })();

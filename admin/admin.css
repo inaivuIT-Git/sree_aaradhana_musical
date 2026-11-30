@@ -34,3 +34,6 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #56b1
 .delete-form{margin-top:10px}
 code{background:var(--pale);padding:1px 5px;border-radius:4px}
 @media(max-width:700px){.two{grid-template-columns:1fr}.card{padding:16px}}
+.item>video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000}
+.item.is-hidden>img,.item.is-hidden>video{opacity:.45;filter:grayscale(1)}
+.tag{display:inline-block;padding:0 6px;border-radius:4px;background:var(--pale);color:var(--green);text-transform:none;letter-spacing:0}
