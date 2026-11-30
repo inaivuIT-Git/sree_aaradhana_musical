@@ -1,0 +1,10 @@
+# Published gallery files. Nothing here may run as a script.
+<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|shtml|html?)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.json$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

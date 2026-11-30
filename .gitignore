@@ -1,0 +1,3 @@
+# Gallery files published by the admin panel live only on the server.
+/media/*
+!/media/.htaccess
