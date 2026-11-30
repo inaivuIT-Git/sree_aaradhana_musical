@@ -7,7 +7,8 @@ nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && toggle?.getAttribute('aria-expanded')==='true'){closeMenu();toggle.focus();}});
 const viewer=document.querySelector('#photo-viewer');
 let previousOverflow='';
-document.querySelectorAll('[data-full-image]').forEach(button=>button.addEventListener('click',()=>{if(!viewer)return;viewer.querySelector('img').src=button.dataset.fullImage;viewer.querySelector('img').alt=button.dataset.caption;viewer.querySelector('p').textContent=button.dataset.caption;previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.showModal();}));
+// One listener for every photo button, including ones the gallery adds after loading media/gallery.json.
+document.addEventListener('click',e=>{const button=e.target.closest?.('[data-full-image]');if(!button||!viewer)return;viewer.querySelector('img').src=button.dataset.fullImage;viewer.querySelector('img').alt=button.dataset.caption||'';viewer.querySelector('p').textContent=button.dataset.caption||'';previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';viewer.showModal();});
 viewer?.querySelector('.viewer-close').addEventListener('click',()=>viewer.close());
 viewer?.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;});
 viewer?.addEventListener('click',e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close();}});
@@ -34,4 +35,53 @@ if(examCarousel&&window.bootstrap&&matchMedia('(prefers-reduced-motion: reduce)'
   ad.addEventListener('click',e=>{if(e.target===ad)close();});
   ad.addEventListener('close',()=>{document.body.style.overflow='';});
   setTimeout(()=>{if(document.querySelector('dialog[open]'))return;try{sessionStorage.setItem('adSeen','1');}catch(e){}document.body.style.overflow='hidden';ad.showModal();},600);
+})();
+
+// Gallery: items published from the admin panel, read from media/gallery.json and grouped by event.
+(function(){
+  const section=document.querySelector('#latest-uploads');
+  const groups=document.querySelector('#latest-groups');
+  if(!section||!groups)return;
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+  fetch('media/gallery.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+    const items=Array.isArray(data?.items)?data.items:[];
+    if(!items.length)return;
+    const byEvent=new Map();
+    for(const item of items){const key=(item.event||'').trim();if(!byEvent.has(key))byEvent.set(key,[]);byEvent.get(key).push(item);}
+    for(const [event,list] of byEvent){
+      const group=el('div','latest-group');
+      group.append(el('h3','latest-event',event||'Recent moments'));
+      const photos=list.filter(i=>i.type==='photo'&&typeof i.full==='string'&&i.full.startsWith('media/'));
+      const videos=list.filter(i=>i.type==='youtube'&&/^[A-Za-z0-9_-]{11}$/.test(i.youtube||''));
+      if(videos.length){
+        const grid=el('div','video-grid');
+        for(const v of videos){
+          const card=el('article','media-card');const frame=el('div','video-frame');
+          const iframe=document.createElement('iframe');
+          iframe.src='https://www.youtube-nocookie.com/embed/'+v.youtube;iframe.title=v.caption||event||'Sree Aaradhana video';
+          iframe.loading='lazy';iframe.allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;
+          frame.append(iframe);card.append(frame);
+          if(v.caption){const cap=el('div','media-caption');cap.append(el('h3',null,v.caption));card.append(cap);}
+          grid.append(card);
+        }
+        group.append(grid);
+      }
+      if(photos.length){
+        const grid=el('div','photo-grid');
+        for(const p of photos){
+          const label=p.caption||event||'Sree Aaradhana photograph';
+          const button=el('button','photo-card');
+          button.type='button';button.dataset.fullImage=p.full;button.dataset.caption=label;button.setAttribute('aria-label','View '+label);
+          const img=document.createElement('img');img.src=p.thumb||p.full;img.alt=label;img.loading='lazy';
+          if(p.width&&p.height){img.width=600;img.height=Math.round(600*p.height/p.width);}
+          button.append(img);
+          if(p.caption)button.append(el('span',null,p.caption+' ↗'));
+          grid.append(button);
+        }
+        group.append(grid);
+      }
+      groups.append(group);
+    }
+    section.hidden=false;
+  }).catch(()=>{});
 })();
